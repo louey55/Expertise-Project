@@ -1,64 +1,28 @@
+{% extends "base.html" %}
 {% load custom_tags %}
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Rapport</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body class="p-4">
-    <h1 class="mb-4">Rapport - Mois {{ mois }} / {{ annee }}</h1>
 
-    <!-- Form de filtre -->
-    <form method="get" class="row g-3 mb-4">
-        <div class="col-auto">
-            <label>Mois</label>
-            <input type="number" name="mois" class="form-control" value="{{ mois }}" min="1" max="12">
-        </div>
-        <div class="col-auto">
-            <label>Année</label>
-            <input type="number" name="annee" class="form-control" value="{{ annee }}">
-        </div>
-        <div class="col-auto">
-            <label>&nbsp;</label>
-            <button type="submit" class="btn btn-primary w-100">Filtrer</button>
-        </div>
-    </form>
-    <!-- Ajouter Expertise -->
-    <div class="card p-3 mb-4">
-        <h5>Ajouter une Expertise</h5>
-        <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="add_expertise">
-            <div class="row">
-                <div class="col">
-                    <label>Société</label>
-                    <select name="societe" class="form-control" required>
-                        {% for soc in societes %}
-                        <option value="{{ soc.id }}">{{ soc.nom }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col">
-                    <label>Employé</label>
-                    <select name="employe" class="form-control" required>
-                        {% for emp in employes %}
-                        <option value="{{ emp.id }}">{{ emp.nom }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col">
-                    <label>Valeur</label>
-                    <input type="number" name="valeur" class="form-control" required>
-                </div>
-                <div class="col">
-                    <label>&nbsp;</label>
-                    <button type="submit" class="btn btn-success w-100">Ajouter</button>
-                </div>
-            </div>
-        </form>
+{% block title %}Rapport{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Rapport - Mois {{ mois }} / {{ annee }}</h1>
+
+<!-- Form de filtre -->
+<form method="get" class="row g-3 mb-4">
+    <div class="col-auto">
+        <label class="form-label">Mois</label>
+        <input type="number" name="mois" class="form-control" value="{{ mois }}" min="1" max="12">
     </div>
-    <!-- Ajouter Employé -->
+    <div class="col-auto">
+        <label class="form-label">Année</label>
+        <input type="number" name="annee" class="form-control" value="{{ annee }}">
+    </div>
+    <div class="col-auto">
+        <label class="form-label">&nbsp;</label>
+        <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+    </div>
+</form>
+
+<!-- Ajouter Employé -->
 <div class="card p-3 mb-4">
     <h5>Ajouter un Employé</h5>
     <form method="post" class="d-flex">
@@ -68,7 +32,6 @@
         <button type="submit" class="btn btn-success">Ajouter</button>
     </form>
 </div>
-
 
 <!-- Ajouter Société -->
 <div class="card p-3 mb-4">
@@ -81,82 +44,124 @@
     </form>
 </div>
 
-    
-
-    <!-- Supprimer Société -->
-    <div class="card p-3 mb-4">
-        <h5>Supprimer une Société</h5>
-        <form method="post" class="d-flex">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="delete_societe">
-            <select name="societe_delete" class="form-control me-2">
-                {% for soc in societes %}
-                <option value="{{ soc.id }}">{{ soc.nom }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-danger">Supprimer</button>
-        </form>
-    </div>
-
-    <!-- Supprimer Employé -->
-    <div class="card p-3 mb-4">
-        <h5>Supprimer un Employé</h5>
-        <form method="post" class="d-flex">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="delete_employe">
-            <select name="employe_delete" class="form-control me-2">
-                {% for emp in employes %}
-                <option value="{{ emp.id }}">{{ emp.nom }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-danger">Supprimer</button>
-        </form>
-    </div>
-
-    <!-- Tableau -->
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
-            <tr>
-                <th>Société</th>
-                {% for emp in employes %}
-                    <th>{{ emp.nom }}</th>
-                {% endfor %}
-                <th>Nb Expertise</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in data %}
-                <tr>
-                    <td>{{ row.societe }}</td>
-                    {% for emp in employes %}
-                        <td>{{ row|get_item:emp.nom }}</td>
-                    {% endfor %}
-                    <td><strong>{{ row.nb_expertise }}</strong></td>
-                </tr>
+<!-- Supprimer Société -->
+<div class="card p-3 mb-4">
+    <h5>Supprimer une Société</h5>
+    <form method="post" class="d-flex">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_societe">
+        <select name="societe_delete" class="form-control me-2">
+            {% for soc in societes %}
+            <option value="{{ soc.id }}">{{ soc.nom }}</option>
             {% endfor %}
-            <tr class="table-secondary fw-bold">
-                <td>Total</td>
-                {% for emp in employes %}
-                    <td>{{ totals|get_item:emp.nom }}</td>
-                {% endfor %}
-                <td>{{ total_general }}</td>
-            </tr>
-        </tbody>
-    </table>
-    <hr>
-<h4>Évolution des Expertises ({{ annee }})</h4>
+        </select>
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+    </form>
+</div>
+
+<!-- Supprimer Employé -->
+<div class="card p-3 mb-4">
+    <h5>Supprimer un Employé</h5>
+    <form method="post" class="d-flex">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_employe">
+        <select name="employe_delete" class="form-control me-2">
+            {% for emp in employes %}
+            <option value="{{ emp.id }}">{{ emp.nom }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+    </form>
+</div>
+
+<!-- Tableau -->
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Société</th>
+            {% for emp in employes %}
+            <th>{{ emp.nom }}</th>
+            {% endfor %}
+            <th>Nb Expertises</th>
+            <th>Total Quantité</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in data %}
+        <tr>
+            <td>{{ row.societe }}</td>
+            {% for emp in employes %}
+            <td>{{ row|get_item:emp.nom }}</td>
+            {% endfor %}
+            <td><strong>{{ row.nb_expertise }}</strong></td>
+            <td><strong>{{ row.total_quantite }}</strong></td>
+        </tr>
+        {% endfor %}
+        <tr class="table-secondary fw-bold">
+            <td>Total</td>
+            {% for emp in employes %}
+            <td>{{ totals|get_item:emp.nom }}</td>
+            {% endfor %}
+            <td>{{ total_general }}</td>
+            <td>{{ total_quantite_general }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- Graphiques -->
+<div class="row mt-5">
+    <div class="col-md-6">
+        <h4>Total par Employé</h4>
+        <canvas id="employeChart"></canvas>
+    </div>
+    <div class="col-md-6">
+        <h4>Répartition Nb Expertise par Société</h4>
+        <canvas id="societeChart"></canvas>
+    </div>
+</div>
+<h4 class="mt-5">Évolution des Missions ({{ annee }})</h4>
 <canvas id="lineChart" height="120"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const ctx = document.getElementById('lineChart').getContext('2d');
-    const lineChart = new Chart(ctx, {
+    const ctx1 = document.getElementById('employeChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: {{ employe_names|safe }},
+            datasets: [{
+                label: 'Nombre de Missions',
+                data: {{ employe_values|safe }},
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    const ctx2 = document.getElementById('societeChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'pie',
+        data: {
+            labels: {{ societe_names|safe }},
+            datasets: [{
+                label: 'Nb Expertise',
+                data: {{ societe_expertise|safe }},
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    const ctx3 = document.getElementById('lineChart').getContext('2d');
+    new Chart(ctx3, {
         type: 'line',
         data: {
             labels: {{ mois_labels|safe }},
             datasets: [
                 {
-                    label: 'Total Expertises - Sociétés',
+                    label: 'Nombre de Missions - Sociétés',
                     data: {{ societe_monthly|safe }},
                     borderColor: 'blue',
                     backgroundColor: 'rgba(0, 0, 255, 0.1)',
@@ -164,7 +169,7 @@
                     tension: 0.3
                 },
                 {
-                    label: 'Total Expertises - Employés',
+                    label: 'Nombre de Missions - Employés',
                     data: {{ employe_monthly|safe }},
                     borderColor: 'green',
                     backgroundColor: 'rgba(0, 255, 0, 0.1)',
@@ -181,66 +186,9 @@
             },
             scales: {
                 x: { title: { display: true, text: 'Mois' } },
-                y: { title: { display: true, text: 'Nombre d’Expertises' }, beginAtZero: true }
+                y: { title: { display: true, text: 'Nombre de Missions' }, beginAtZero: true }
             }
         }
     });
 </script>
-
-
-    <!-- Graphiques -->
-    <div class="row mt-5">
-        <div class="col-md-6">
-            <h4>Total par Employé</h4>
-            <canvas id="employeChart"></canvas>
-        </div>
-        <div class="col-md-6">
-            <h4>Répartition Nb Expertise par Société</h4>
-            <canvas id="societeChart"></canvas>
-        </div>
-    </div>
-
-    <script>
-        // Bar Chart للموظفين
-        const ctx1 = document.getElementById('employeChart').getContext('2d');
-        new Chart(ctx1, {
-            type: 'bar',
-            data: {
-                labels: {{ employe_names|safe }},
-                datasets: [{
-                    label: 'Total Valeur',
-                    data: {{ employe_values|safe }},
-                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: { responsive: true }
-        });
-
-        // Pie Chart للشركات
-        const ctx2 = document.getElementById('societeChart').getContext('2d');
-        new Chart(ctx2, {
-            type: 'pie',
-            data: {
-                labels: {{ societe_names|safe }},
-                datasets: [{
-                    label: 'Nb Expertise',
-                    data: {{ societe_expertise|safe }},
-                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
-                }]
-            },
-            options: { responsive: true }
-        });
-    </script>
-</body>
-</html>
-
-
-
-
-
-    
-    </script>
-</body>
-</html>
+{% endblock %}

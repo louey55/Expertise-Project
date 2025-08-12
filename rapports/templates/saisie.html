@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load custom_tags %}
+
+{% block title %}Saisie des Missions{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Saisie des Données</h2>
+<form method="post" class="mb-5">
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" name="date" id="date" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label for="employe1_nom" class="form-label">Nom de l'employé 1</label>
+            <input type="text" name="employe1_nom" id="employe1_nom" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label for="employe2_nom" class="form-label">Nom de l'employé 2</label>
+            <input type="text" name="employe2_nom" id="employe2_nom" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label for="societe_nom" class="form-label">Nom de la société</label>
+            <input type="text" name="societe_nom" id="societe_nom" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label for="produit" class="form-label">Nom du produit</label>
+            <input type="text" name="produit" id="produit" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label for="quantite" class="form-label">Quantité en kg</label>
+            <input type="number" name="quantite" id="quantite" class="form-control" required min="0">
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary mt-3">Ajouter la mission</button>
+        </div>
+    </div>
+</form>
+
+<h3 class="mt-5">Affichage des Missions</h3>
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Équipe</th>
+            <th>Société</th>
+            <th>Produit</th>
+            <th>Quantité en kg</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in missions %}
+        <tr>
+            <td>{{ m.date }}</td>
+            <td>{{ m.team_names }}</td>
+            <td>{{ m.societe }}</td>
+            <td>{{ m.produit }}</td>
+            <td>{{ m.quantite }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Aucune mission enregistrée.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="mt-5">Rapport d'Analyse Complet pour l'Année {{ annee }}</h3>
+<p><strong>Total de la quantité en kg :</strong> {{ total_quantite_general }}</p>
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Société</th>
+            <th>Produit</th>
+            <th>Total Quantité en kg</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in data %}
+        <tr>
+            <td>{{ row.societe__nom }}</td>
+            <td>{{ row.produit }}</td>
+            <td>{{ row.total_quantite }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Aucune donnée pour cette année.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr class="table-secondary fw-bold">
+            <th colspan="2">Total</th>
+            <th>{{ total_quantite_general }}</th>
+        </tr>
+    </tfoot>
+</table>
+{% endblock %}
